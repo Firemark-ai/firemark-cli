@@ -1,4 +1,4 @@
-import type { AnswersResponse, Brand, BrandsResponse, Count, Period, PromptsDocument, ResultsDocument, Verdict } from "./types.js";
+import type { AnswersResponse, Brand, BrandsResponse, Count, Period, PromptsDocument, ResultsDocument, ResultsMarkets, Verdict } from "./types.js";
 
 /** "155 of 500 answers": a count is always printed with its base. */
 export function ofBase(c: Count | undefined | null, unit = "answers"): string {
@@ -57,10 +57,19 @@ export function formatBrands(r: BrandsResponse): string[] {
   return table(["NAME", "ID", "WEBSITE", "CADENCE", "STATE", "GROUPS", "LATEST RUN"], rows);
 }
 
+/** The market lines of a run asked in several markets; none for a run of one market. */
+export function marketLines(m: ResultsMarkets | undefined): string[] {
+  if (!m) return [];
+  const label = (id: string) => (id === "all" ? "All markets" : id) + (id === m.primary ? " (primary)" : "");
+  const list = m.list.map((x) => label(x.id) + (x.state === "missing" ? " (missing)" : ""));
+  return [`Market: ${label(m.market)}`, `Markets in this run: ${list.join(", ")}`];
+}
+
 export function formatResults(doc: ResultsDocument, groupName?: string): string[] {
   const c = doc.context;
   const out: string[] = [];
   out.push(`${doc.brand.name} · ${runRef(c.run.number, c.run.date)} · publication v${c.publication.version}`);
+  out.push(...marketLines(doc.markets));
   if (groupName) out.push(`Prompt group: ${groupName}`);
   out.push(`${c.prompts} prompts · ${c.engines.length} engines · run ${c.run.state}`);
   out.push("");
@@ -114,15 +123,19 @@ function mark(v: Verdict | null | undefined): string {
 
 export function formatPrompts(doc: PromptsDocument, brandName: string, groupName?: string): string[] {
   const out: string[] = [];
-  out.push(`${brandName} · ${runRef(doc.run.number, doc.run.date)} · ${doc.prompts.length} prompts`);
+  // A MARKET column only when the rows are of more than one market (All markets of a run asked in several).
+  const markets = new Set(doc.prompts.map((p) => p.market).filter(Boolean)).size;
+  const byMarket = markets > 1;
+  const count = byMarket ? `${new Set(doc.prompts.map((p) => p.id)).size} prompts · ${markets} markets` : `${doc.prompts.length} prompts`;
+  out.push(`${brandName} · ${runRef(doc.run.number, doc.run.date)} · ${count}`);
   if (groupName) out.push(`Prompt group: ${groupName}`);
   out.push("");
   if (doc.prompts.length === 0) return [...out, "No prompts in this run."];
   const keys = doc.engines.map((e) => e.key);
-  const headers = ["ID", "STAGE", "NAMED ON", ...doc.engines.map((e) => ENGINE_SHORT[e.key] ?? e.label)];
+  const headers = ["ID", ...(byMarket ? ["MARKET"] : []), "STAGE", "NAMED ON", ...doc.engines.map((e) => ENGINE_SHORT[e.key] ?? e.label)];
   const rows = doc.prompts.map((p) => {
     const asked = keys.filter((k) => p.verdicts[k]).length;
-    return [p.id, p.stage, `${p.named_engines} of ${asked} engines`, ...keys.map((k) => mark(p.verdicts[k]))];
+    return [p.id, ...(byMarket ? [p.market ?? ""] : []), p.stage, `${p.named_engines} of ${asked} engines`, ...keys.map((k) => mark(p.verdicts[k]))];
   });
   const lines = table(headers, rows);
   out.push(lines[0]!);

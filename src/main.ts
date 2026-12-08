@@ -37,6 +37,8 @@ Options
   --range <range>      results, prompts, answers: latest, 4r, 12r, 30d, 90d, qtd or 12m
   --run <run id>       answers: another published run
   --engine <engine>    answers: one engine (chatgpt, perplexity, ai_overviews, ai_mode, gemini, claude)
+  --market <market>    results, prompts, answers: one market, by its id (like GB-en), or all for All markets.
+                       Left out, the brand's primary market
   --base-url <url>     API address (default ${DEFAULT_BASE_URL})
   -h, --help           Show this help
   -v, --version        Show the version
@@ -52,6 +54,7 @@ type Opts = {
   range?: string;
   run?: string;
   engine?: string;
+  market?: string;
   "base-url"?: string;
   help?: boolean;
   version?: boolean;
@@ -61,9 +64,9 @@ const ALLOWED: Record<string, (keyof Opts)[]> = {
   login: ["key"],
   logout: [],
   brands: [],
-  results: ["group", "range"],
-  prompts: ["group", "range"],
-  answers: ["run", "range", "engine"],
+  results: ["group", "range", "market"],
+  prompts: ["group", "range", "market"],
+  answers: ["run", "range", "engine", "market"],
 };
 
 const ARITY: Record<string, string[]> = {
@@ -76,6 +79,15 @@ const ARITY: Record<string, string[]> = {
 };
 
 const ENGINES = ["chatgpt", "perplexity", "ai_overviews", "ai_mode", "gemini", "claude"];
+
+/** The API's pattern for `market`: a market id (country, then language) or `all`. */
+export const MARKET = /^([A-Z]{2}-[a-z]{2}|all)$/;
+
+function marketError(value: string): string {
+  const m = /^([a-z]{2})-([a-z]{2})$/i.exec(value);
+  const hint = m ? ` Did you mean ${m[1]!.toUpperCase()}-${m[2]!.toLowerCase()}?` : value.toLowerCase() === "all" ? " Did you mean all?" : "";
+  return `--market is a market id like GB-en (country in capitals, then language), or all for All markets.${hint}`;
+}
 
 class UsageError extends Error {}
 
@@ -94,6 +106,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         range: { type: "string" },
         run: { type: "string" },
         engine: { type: "string" },
+        market: { type: "string" },
         "base-url": { type: "string" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
@@ -128,6 +141,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       throw new UsageError(`--engine is one of ${ENGINES.join(", ")}.`);
     }
     if (values.run && values.range) throw new UsageError("--run and --range cannot be used together.");
+    if (values.market !== undefined && !MARKET.test(values.market)) throw new UsageError(marketError(values.market));
 
     const baseUrl = (values["base-url"] ?? io.env.FIREMARK_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
     if (!/^https?:\/\//.test(baseUrl)) throw new UsageError("--base-url must start with https:// or http://.");
@@ -242,14 +256,14 @@ async function read(command: string, args: string[], values: Opts, baseUrl: stri
   const group = values.group ? resolveGroup(brand, values.group) : undefined;
 
   if (command === "results") {
-    const res = await client.get<ResultsDocument>(`/brands/${b}/results`, { group: group?.id, range: values.range });
+    const res = await client.get<ResultsDocument>(`/brands/${b}/results`, { group: group?.id, range: values.range, market: values.market });
     if (values.json) emitJson(io, res.text);
     else io.stdout(formatResults(res.body, group?.name).join("\n") + "\n");
     return EXIT.ok;
   }
 
   if (command === "prompts") {
-    const res = await client.get<PromptsDocument>(`/brands/${b}/prompts`, { group: group?.id, range: values.range });
+    const res = await client.get<PromptsDocument>(`/brands/${b}/prompts`, { group: group?.id, range: values.range, market: values.market });
     if (values.json) emitJson(io, res.text);
     else io.stdout(formatPrompts(res.body, brand.name, group?.name).join("\n") + "\n");
     return EXIT.ok;
@@ -260,6 +274,7 @@ async function read(command: string, args: string[], values: Opts, baseUrl: stri
   const res = await client.get<AnswersResponse>(`/brands/${b}/prompts/${encodeURIComponent(prompt)}/answers`, {
     run: values.run,
     range: values.range,
+    market: values.market,
   });
   if (values.json) emitJson(io, res.text);
   else io.stdout(formatAnswers(res.body, brand.name, values.engine).join("\n") + "\n");

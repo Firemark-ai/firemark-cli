@@ -80,6 +80,16 @@ export interface ResultsDocument {
   };
   competitors: { id: string; name: string; k?: number; n: number; floored: boolean; rank: number | null }[];
   period?: Period;
+  /** Only in the documents of a run asked in several markets. */
+  markets?: ResultsMarkets;
+}
+
+export interface ResultsMarkets {
+  /** The market these documents are for: a market id, or "all" for All markets. */
+  market: string;
+  /** The primary market when published. */
+  primary: string;
+  list: { id: string; state: "counted" | "missing" }[];
 }
 
 export interface Verdict {
@@ -100,6 +110,8 @@ export interface PromptsDocument {
     verdicts: Record<string, Verdict | null>;
     named_engines: number;
     branded?: boolean;
+    /** The row's market; with All markets, each prompt has a row per market. */
+    market?: string;
   }[];
   period?: Period;
 }

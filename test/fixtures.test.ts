@@ -7,6 +7,7 @@ import { validateAs } from "./schema.js";
 const CASES: [string, string][] = [
   ["brands.json", "BrandsResponse"],
   ["results.json", "ResultsDocument"],
+  ["results-markets.json", "ResultsDocument"],
   ["prompts.json", "PromptsDocument"],
   ["answers-P003.json", "AnswersResponse"],
   ["error-401.json", "Error"],
