@@ -1,4 +1,4 @@
-import type { AnswersResponse, Brand, BrandsResponse, Count, Period, PromptsDocument, ResultsDocument, Verdict } from "./types.js";
+import type { AnswersResponse, Brand, BrandsResponse, Count, Period, PromptsDocument, ResultsDocument, ResultsMarkets, Verdict } from "./types.js";
 
 /** "155 of 500 answers": a count is always printed with its base. */
 export function ofBase(c: Count | undefined | null, unit = "answers"): string {
@@ -57,10 +57,19 @@ export function formatBrands(r: BrandsResponse): string[] {
   return table(["NAME", "ID", "WEBSITE", "CADENCE", "STATE", "GROUPS", "LATEST RUN"], rows);
 }
 
+/** The market lines of a run asked in several markets; none for a run of one market. */
+export function marketLines(m: ResultsMarkets | undefined): string[] {
+  if (!m) return [];
+  const label = (id: string) => (id === "all" ? "All markets" : id) + (id === m.primary ? " (primary)" : "");
+  const list = m.list.map((x) => label(x.id) + (x.state === "missing" ? " (missing)" : ""));
+  return [`Market: ${label(m.market)}`, `Markets in this run: ${list.join(", ")}`];
+}
+
 export function formatResults(doc: ResultsDocument, groupName?: string): string[] {
   const c = doc.context;
   const out: string[] = [];
   out.push(`${doc.brand.name} · ${runRef(c.run.number, c.run.date)} · publication v${c.publication.version}`);
+  out.push(...marketLines(doc.markets));
   if (groupName) out.push(`Prompt group: ${groupName}`);
   out.push(`${c.prompts} prompts · ${c.engines.length} engines · run ${c.run.state}`);
   out.push("");

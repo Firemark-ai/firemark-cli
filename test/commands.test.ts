@@ -147,6 +147,96 @@ describe("answers", () => {
   });
 });
 
+describe("--market", () => {
+  it("results sends it as ?market= and prints the market lines", async () => {
+    const r = await cli(["results", "Larkspur", "--market", "GB-en"], {
+      routes: { ...BRANDS, [`/brands/${BRAND_ID}/results?market=GB-en`]: { file: "results-markets.json" } },
+    });
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.calls[1]!.url, `${BASE}/brands/${BRAND_ID}/results?market=GB-en`);
+    const lines = r.stdout.split("\n");
+    assert.equal(lines[0], "Larkspur · run 12 · 2026-11-16 · publication v14");
+    assert.equal(lines[1], "Market: GB-en");
+    assert.equal(lines[2], "Markets in this run: US-en (primary), GB-en, DE-de (missing)");
+  });
+  it("all reads All markets, and the primary market is marked", async () => {
+    const doc = JSON.parse(fixtureText("results-markets.json"));
+    doc.markets.market = "all";
+    const r = await cli(["results", "Larkspur", "--market", "all"], {
+      routes: { ...BRANDS, [`/brands/${BRAND_ID}/results?market=all`]: { body: doc } },
+    });
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /^Market: All markets$/m);
+    doc.markets.market = "US-en";
+    const p = await cli(["results", "Larkspur"], { routes: { ...BRANDS, [`/brands/${BRAND_ID}/results`]: { body: doc } } });
+    assert.match(p.stdout, /^Market: US-en \(primary\)$/m);
+  });
+  it("a document without markets prints no market lines", async () => {
+    const r = await cli(["results", "Larkspur", "--market", "GB-en"], {
+      routes: { ...BRANDS, [`/brands/${BRAND_ID}/results?market=GB-en`]: { file: "results.json" } },
+    });
+    assert.equal(r.code, 0, r.stderr);
+    assert.doesNotMatch(r.stdout, /Market/);
+  });
+  it("--json prints the document as it comes", async () => {
+    const r = await cli(["results", "Larkspur", "--market", "GB-en", "--json"], {
+      routes: { ...BRANDS, [`/brands/${BRAND_ID}/results?market=GB-en`]: { file: "results-markets.json" } },
+    });
+    assert.equal(r.stdout, fixtureText("results-markets.json"));
+  });
+  it("is sent with the other options", async () => {
+    const r = await cli(["results", "Larkspur", "--group", "clienteling", "--range", "4r", "--market", "GB-en", "--json"], {
+      routes: { ...BRANDS, [`/brands/${BRAND_ID}/results?group=grp_clienteling&range=4r&market=GB-en`]: { file: "results.json" } },
+    });
+    assert.equal(r.code, 0, r.stderr);
+  });
+  it("prompts sends it as ?market=", async () => {
+    const r = await cli(["prompts", "Larkspur", "--market", "all", "--json"], {
+      routes: { ...BRANDS, [`/brands/${BRAND_ID}/prompts?market=all`]: { file: "prompts.json" } },
+    });
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.calls[1]!.url, `${BASE}/brands/${BRAND_ID}/prompts?market=all`);
+  });
+  it("answers sends it as ?market=", async () => {
+    const r = await cli(["answers", "Larkspur", "P003", "--market", "GB-en"], {
+      routes: { ...BRANDS, [`/brands/${BRAND_ID}/prompts/P003/answers?market=GB-en`]: { file: "answers-P003.json" } },
+    });
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.calls[1]!.url, `${BASE}/brands/${BRAND_ID}/prompts/P003/answers?market=GB-en`);
+  });
+  for (const bad of ["gb-en", "GB-EN", "GB", "GBR-en", "ALL", "", "GB_en"]) {
+    it(`"${bad}" is refused before any request`, async () => {
+      const r = await cli(["results", "Larkspur", "--market", bad], { routes: RESULTS });
+      assert.equal(r.code, 2);
+      assert.equal(r.calls.length, 0);
+      assert.match(r.stderr, /--market is a market id like GB-en/);
+    });
+  }
+  it("suggests the id when only the case is wrong", async () => {
+    const r = await cli(["results", "Larkspur", "--market", "gb-EN"], { routes: RESULTS });
+    assert.match(r.stderr, /Did you mean GB-en\?/);
+  });
+  it("does not apply to brands", async () => {
+    const r = await cli(["brands", "--market", "GB-en"], { routes: BRANDS });
+    assert.equal(r.code, 2);
+    assert.match(r.stderr, /--market does not apply to `firemark brands`/);
+  });
+  it("the API's market errors are passed on", async () => {
+    const r = await cli(["results", "Larkspur", "--market", "FR-fr"], {
+      routes: {
+        ...BRANDS,
+        [`/brands/${BRAND_ID}/results?market=FR-fr`]: { status: 404, body: { error: "The run was not asked in that market.", code: "no_market" } },
+      },
+    });
+    assert.equal(r.code, 4);
+    assert.match(r.stderr, /The run was not asked in that market\. \(404 no_market\)/);
+  });
+  it("is in the help", async () => {
+    const r = await cli(["--help"]);
+    assert.match(r.stdout, /--market <market> +results, prompts, answers/);
+  });
+});
+
 describe("usage", () => {
   it("--help and no command print help", async () => {
     const a = await cli(["--help"]);

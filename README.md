@@ -92,7 +92,18 @@ Breaks in the series
 ```
 
 `--group <group>` reads one prompt group (its id or name, from `GET /brands`); `--range <range>` reads a period
-(`latest`, `4r`, `12r`, `30d`, `90d`, `qtd`, `12m`) and prints the period's caption.
+(`latest`, `4r`, `12r`, `30d`, `90d`, `qtd`, `12m`) and prints the period's caption; `--market <market>` reads
+one market (see [Markets](#markets)).
+
+For a run asked in several markets, two lines under the first say which market the figures are for and list the
+run's markets:
+
+```
+$ firemark results Larkspur --market GB-en
+Larkspur · run 12 · 2026-11-16 · publication v14
+Market: GB-en
+Markets in this run: US-en (primary), GB-en, DE-de (missing)
+```
 
 ### `firemark prompts <brand>`
 
@@ -120,7 +131,7 @@ NL named and linked · N named · L linked, not named · - neither · blank: not
 Engines: GPT ChatGPT, PPLX Perplexity, AIO AI Overviews, AIM AI Mode, GEM Gemini
 ```
 
-Takes `--group` and `--range`, like `results`.
+Takes `--group`, `--range` and `--market`, like `results`.
 
 ### `firemark answers <brand> <prompt>`
 
@@ -154,7 +165,16 @@ Status: no answer
 ```
 
 `--engine <engine>` shows one engine (`chatgpt`, `perplexity`, `ai_overviews`, `ai_mode`, `gemini`,
-`claude`); `--run <run id>` reads another published run. Answers are kept for 13 months.
+`claude`); `--run <run id>` reads another published run; `--market <market>` reads one market's answers. Answers
+are kept for 13 months.
+
+### Markets
+
+A brand tracked in several countries has a market for each. `results`, `prompts` and `answers` take
+`--market <market>`: a market id, country in capitals then language (`GB-en`), or `all` for All markets. Left
+out, the CLI reads the brand's primary market; for a brand with one market, `--market` changes nothing. The CLI
+checks the id's shape before it calls the API, so `--market gb-en` stops with a usage error (exit code 2). A run
+that was not asked in the market is a 404 `no_market` (exit code 4).
 
 ### Options for every command
 
@@ -187,7 +207,7 @@ find the brand).
 | 1 | Another API error (400, 5xx) |
 | 2 | Usage error |
 | 3 | No key, a key the API refuses (401) or a workspace without a paid plan (403) |
-| 4 | Not found: no such brand, group, prompt or published run (404) |
+| 4 | Not found: no such brand, group, prompt, published run or market in the run (404) |
 | 5 | Rate limited (429) |
 | 6 | Network error |
 
