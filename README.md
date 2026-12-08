@@ -131,7 +131,8 @@ NL named and linked · N named · L linked, not named · - neither · blank: not
 Engines: GPT ChatGPT, PPLX Perplexity, AIO AI Overviews, AIM AI Mode, GEM Gemini
 ```
 
-Takes `--group`, `--range` and `--market`, like `results`.
+Takes `--group`, `--range` and `--market`, like `results`. With `--market all` for a run asked in several
+markets, each prompt has a row per market and a MARKET column after ID says which.
 
 ### `firemark answers <brand> <prompt>`
 

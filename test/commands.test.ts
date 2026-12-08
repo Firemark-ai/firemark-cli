@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BASE, BRAND_ID, BRANDS, cli, fixtureText, KEY } from "./helpers.js";
+import { validateAs } from "./schema.js";
 
 const SNAP = fileURLToPath(new URL("../../test/snapshots/", import.meta.url));
 
@@ -189,6 +190,27 @@ describe("--market", () => {
       routes: { ...BRANDS, [`/brands/${BRAND_ID}/results?group=grp_clienteling&range=4r&market=GB-en`]: { file: "results.json" } },
     });
     assert.equal(r.code, 0, r.stderr);
+  });
+  it("prompts adds a MARKET column when the rows are of more than one market", async () => {
+    const doc = JSON.parse(fixtureText("prompts.json"));
+    const us = doc.prompts.map((p: any) => ({ ...p, market: "US-en" }));
+    const gb = doc.prompts.map((p: any) => ({ ...p, market: "GB-en" }));
+    doc.prompts = us.flatMap((p: any, i: number) => [p, gb[i]]);
+    const r = await cli(["prompts", "Larkspur", "--market", "all"], { routes: { ...BRANDS, [`/brands/${BRAND_ID}/prompts?market=all`]: { body: doc } } });
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /^ID +MARKET +STAGE +NAMED ON/m);
+    assert.match(r.stdout, /^P001 +US-en +tofu +2 of 5 engines/m);
+    assert.match(r.stdout, /^P001 +GB-en +tofu +2 of 5 engines/m);
+    assert.match(r.stdout, /^Larkspur · run 12 · 2026-11-16 · 6 prompts · 2 markets$/m);
+    assert.deepEqual(validateAs(doc, "PromptsDocument"), []);
+  });
+  it("prompts has no MARKET column when every row is of one market", async () => {
+    const doc = JSON.parse(fixtureText("prompts.json"));
+    doc.prompts = doc.prompts.map((p: any) => ({ ...p, market: "GB-en" }));
+    const r = await cli(["prompts", "Larkspur", "--market", "GB-en"], { routes: { ...BRANDS, [`/brands/${BRAND_ID}/prompts?market=GB-en`]: { body: doc } } });
+    assert.equal(r.code, 0, r.stderr);
+    const plain = await cli(["prompts", "Larkspur"], { routes: PROMPTS });
+    assert.equal(r.stdout, plain.stdout);
   });
   it("prompts sends it as ?market=", async () => {
     const r = await cli(["prompts", "Larkspur", "--market", "all", "--json"], {

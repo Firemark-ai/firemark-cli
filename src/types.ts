@@ -110,6 +110,8 @@ export interface PromptsDocument {
     verdicts: Record<string, Verdict | null>;
     named_engines: number;
     branded?: boolean;
+    /** The row's market; with All markets, each prompt has a row per market. */
+    market?: string;
   }[];
   period?: Period;
 }
