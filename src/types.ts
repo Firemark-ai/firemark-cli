@@ -24,11 +24,15 @@ export interface PromptGroup {
   updated_at: string;
 }
 
+/** How often a brand runs. `every_3_days` is in the API's values; a plan may not offer it yet. */
+export type Cadence = "monthly" | "weekly" | "every_3_days" | "daily";
+
 export interface Brand {
   id: string;
   name: string;
   website: string;
-  cadence: string;
+  /** One of `Cadence`; any other string is printed as it comes. */
+  cadence: Cadence | (string & {});
   state: string;
   created_at: string;
   latest_publication: Publication | null;
@@ -80,6 +84,16 @@ export interface ResultsDocument {
   };
   competitors: { id: string; name: string; k?: number; n: number; floored: boolean; rank: number | null }[];
   period?: Period;
+  /** Only in the documents of a run asked in several markets. */
+  markets?: ResultsMarkets;
+}
+
+export interface ResultsMarkets {
+  /** The market these documents are for: a market id, or "all" for All markets. */
+  market: string;
+  /** The primary market when published. */
+  primary: string;
+  list: { id: string; state: "counted" | "missing" }[];
 }
 
 export interface Verdict {
@@ -100,6 +114,8 @@ export interface PromptsDocument {
     verdicts: Record<string, Verdict | null>;
     named_engines: number;
     branded?: boolean;
+    /** The row's market; with All markets, each prompt has a row per market. */
+    market?: string;
   }[];
   period?: Period;
 }
@@ -120,4 +136,46 @@ export interface AnswersResponse {
   prompt_id: string;
   prompt: string;
   engines: Record<string, EngineAnswer>;
+}
+
+export interface SourceSite {
+  domain: string;
+  cites: number;
+  cites_won: number;
+  cites_lost: number;
+  own: boolean;
+  tracked: string | null;
+  rank: number;
+  type: string;
+  type_label: string;
+}
+
+export interface ChannelsBlock {
+  available: boolean;
+  state: "ready" | "not_known" | "recounting" | "empty" | "no_run";
+  base: { answers: number; by_engine: Record<string, number> } | null;
+  answers: (Count & { share: number | null }) | null;
+  linked_split: { website_only: number; channels_only: number; both: number } | null;
+  outcomes: { named: number; competitor: number; nobody: number } | null;
+  /** Firemark's wording; printed as it comes. */
+  statement: string[];
+  lines: Record<string, string | null>;
+  by_channel: { kind: string; key: string; url: string; label: string | null; category: string; answers: number | null; line: string }[];
+  channels_total: number;
+  by_category: { category: string; name: string; channels: number; answers: number | null }[];
+  items: { page: string; pages: number; category: string; answers: number }[];
+  items_total: number;
+}
+
+export interface SourcesResponse {
+  brand: { id: string; name: string };
+  run: { id: string; number: number | null; date: string; is_latest: boolean };
+  base: number;
+  total_sites: number;
+  listed: number;
+  sites: SourceSite[];
+  claims: { sentence: string }[];
+  period?: Period;
+  /** Only with `channels=true`, and only for a brand whose channels are counted. */
+  channels?: ChannelsBlock;
 }

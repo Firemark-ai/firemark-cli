@@ -1,0 +1,24 @@
+Larkspur · run 12 · 2026-11-16 · cited sites
+
+Sites cited in 240 answers (4 sites)
+  SITE                      TYPE         CITED IN   NAMING YOU  NAMING A COMPETITOR
+  larkspur.example (yours)  Owned        64 of 240  58          4
+  g2.com                    Earned       41 of 240  9           27
+  youtube.com               Social       33 of 240  12          15
+  fernwood.example          Competition  22 of 240  2           19
+
+Your channels
+Answers citing a channel: 31 of 240 answers
+Of the answers citing your own pages: 40 website only, 9 channels only, 15 both
+Answers citing only channels: 4 name you, 3 name a competitor, 2 name nobody
+
+Your channels were cited in 31 of 240 answers in this run.
+
+By channel
+  CHANNEL                               CATEGORY  ANSWERS
+  Larkspur on LinkedIn                  social    18
+  https://www.g2.com/products/larkspur  reviews   13
+
+Cited pages
+  PAGE                                       ANSWERS
+  https://www.linkedin.com/company/larkspur  18

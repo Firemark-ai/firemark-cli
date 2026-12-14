@@ -1,0 +1,125 @@
+{
+  "brand": {
+    "id": "8d2f4b1c-6a3e-4f7d-9b20-5c1e7a9d3f42",
+    "name": "Larkspur"
+  },
+  "run": {
+    "id": "c3a1e5f7-9b2d-4e6a-8f1c-3d5b7a9e2c40",
+    "number": 12,
+    "date": "2026-11-16",
+    "is_latest": true
+  },
+  "group": null,
+  "unbranded": null,
+  "answers": {
+    "named": 96,
+    "competitor": 88,
+    "nobody": 56
+  },
+  "base": 240,
+  "total_sites": 4,
+  "listed": 4,
+  "sites": [
+    {
+      "domain": "larkspur.example",
+      "cites": 64,
+      "cites_won": 58,
+      "cites_lost": 4,
+      "own": true,
+      "tracked": "brand",
+      "rank": 1,
+      "type": "owned",
+      "type_label": "Owned",
+      "subtype": null,
+      "subtype_label": null,
+      "type_source": "owned",
+      "type_line": "Larkspur's own website.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    },
+    {
+      "domain": "g2.com",
+      "cites": 41,
+      "cites_won": 9,
+      "cites_lost": 27,
+      "own": false,
+      "tracked": null,
+      "rank": 2,
+      "type": "earned",
+      "type_label": "Earned",
+      "subtype": "review",
+      "subtype_label": "Review sites",
+      "type_source": "rule",
+      "type_line": "Sorted by a rule.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    },
+    {
+      "domain": "youtube.com",
+      "cites": 33,
+      "cites_won": 12,
+      "cites_lost": 15,
+      "own": false,
+      "tracked": null,
+      "rank": 3,
+      "type": "social",
+      "type_label": "Social",
+      "subtype": "social",
+      "subtype_label": "Social",
+      "type_source": "rule",
+      "type_line": "Sorted by a rule.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    },
+    {
+      "domain": "fernwood.example",
+      "cites": 22,
+      "cites_won": 2,
+      "cites_lost": 19,
+      "own": false,
+      "tracked": null,
+      "rank": 4,
+      "type": "competition",
+      "type_label": "Competition",
+      "subtype": null,
+      "subtype_label": null,
+      "type_source": "rule",
+      "type_line": "Sorted by a rule.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    }
+  ],
+  "types": {
+    "available": true,
+    "note": "An answer can cite more than one type.",
+    "run_id": "c3a1e5f7-9b2d-4e6a-8f1c-3d5b7a9e2c40",
+    "floor": 20,
+    "base": {
+      "answers": 240,
+      "named": 96,
+      "competitor": 88
+    },
+    "types": [
+      {
+        "type": "owned",
+        "label": "Owned",
+        "answers": {
+          "k": 64,
+          "n": 240,
+          "share": 0.27
+        },
+        "won": {
+          "k": 58,
+          "n": 96,
+          "share": 0.6
+        },
+        "lost": {
+          "k": 4,
+          "n": 88,
+          "share": null
+        }
+      }
+    ]
+  },
+  "claims": []
+}
