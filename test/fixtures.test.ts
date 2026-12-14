@@ -9,6 +9,8 @@ const CASES: [string, string][] = [
   ["results.json", "ResultsDocument"],
   ["results-markets.json", "ResultsDocument"],
   ["prompts.json", "PromptsDocument"],
+  ["sources.json", "SourcesResponse"],
+  ["sources-channels.json", "SourcesResponse"],
   ["answers-P003.json", "AnswersResponse"],
   ["error-401.json", "Error"],
   ["error-403.json", "Error"],

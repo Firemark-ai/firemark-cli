@@ -1,0 +1,284 @@
+{
+  "brand": {
+    "id": "8d2f4b1c-6a3e-4f7d-9b20-5c1e7a9d3f42",
+    "name": "Larkspur"
+  },
+  "run": {
+    "id": "c3a1e5f7-9b2d-4e6a-8f1c-3d5b7a9e2c40",
+    "number": 12,
+    "date": "2026-11-16",
+    "is_latest": true
+  },
+  "group": null,
+  "unbranded": null,
+  "answers": {
+    "named": 96,
+    "competitor": 88,
+    "nobody": 56
+  },
+  "base": 240,
+  "total_sites": 4,
+  "listed": 4,
+  "sites": [
+    {
+      "domain": "larkspur.example",
+      "cites": 64,
+      "cites_won": 58,
+      "cites_lost": 4,
+      "own": true,
+      "tracked": "brand",
+      "rank": 1,
+      "type": "owned",
+      "type_label": "Owned",
+      "subtype": null,
+      "subtype_label": null,
+      "type_source": "owned",
+      "type_line": "Larkspur's own website.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    },
+    {
+      "domain": "g2.com",
+      "cites": 41,
+      "cites_won": 9,
+      "cites_lost": 27,
+      "own": false,
+      "tracked": null,
+      "rank": 2,
+      "type": "earned",
+      "type_label": "Earned",
+      "subtype": "review",
+      "subtype_label": "Review sites",
+      "type_source": "rule",
+      "type_line": "Sorted by a rule.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    },
+    {
+      "domain": "youtube.com",
+      "cites": 33,
+      "cites_won": 12,
+      "cites_lost": 15,
+      "own": false,
+      "tracked": null,
+      "rank": 3,
+      "type": "social",
+      "type_label": "Social",
+      "subtype": "social",
+      "subtype_label": "Social",
+      "type_source": "rule",
+      "type_line": "Sorted by a rule.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    },
+    {
+      "domain": "fernwood.example",
+      "cites": 22,
+      "cites_won": 2,
+      "cites_lost": 19,
+      "own": false,
+      "tracked": null,
+      "rank": 4,
+      "type": "competition",
+      "type_label": "Competition",
+      "subtype": null,
+      "subtype_label": null,
+      "type_source": "rule",
+      "type_line": "Sorted by a rule.",
+      "pr_placement": false,
+      "pr_placement_ids": []
+    }
+  ],
+  "types": {
+    "available": true,
+    "note": "An answer can cite more than one type.",
+    "run_id": "c3a1e5f7-9b2d-4e6a-8f1c-3d5b7a9e2c40",
+    "floor": 20,
+    "base": {
+      "answers": 240,
+      "named": 96,
+      "competitor": 88
+    },
+    "types": [
+      {
+        "type": "owned",
+        "label": "Owned",
+        "answers": {
+          "k": 64,
+          "n": 240,
+          "share": 0.27
+        },
+        "won": {
+          "k": 58,
+          "n": 96,
+          "share": 0.6
+        },
+        "lost": {
+          "k": 4,
+          "n": 88,
+          "share": null
+        }
+      }
+    ]
+  },
+  "claims": [],
+  "channels": {
+    "available": true,
+    "state": "ready",
+    "run": {
+      "id": "c3a1e5f7-9b2d-4e6a-8f1c-3d5b7a9e2c40",
+      "number": 12,
+      "date": "2026-11-16",
+      "known": true,
+      "short": false
+    },
+    "revision": 3,
+    "listed": 3,
+    "base": {
+      "answers": 240,
+      "by_engine": {
+        "chatgpt": 60,
+        "perplexity": 60,
+        "ai_overviews": 60,
+        "gemini": 60
+      }
+    },
+    "answers": {
+      "k": 31,
+      "n": 240,
+      "share": 0.1292
+    },
+    "linked_split": {
+      "website_only": 40,
+      "channels_only": 9,
+      "both": 15
+    },
+    "outcomes": {
+      "named": 4,
+      "competitor": 3,
+      "nobody": 2
+    },
+    "statement": [
+      "Your channels were cited in 31 of 240 answers in this run."
+    ],
+    "claims": [
+      {
+        "type": "ch_cited",
+        "rule": {"id": "ch.cited", "version": 1},
+        "state": "ready",
+        "evidence": {},
+        "sentence": "Your channels were cited in 31 of 240 answers in this run."
+      }
+    ],
+    "lines": {},
+    "say": "Pass on the statement as it is.",
+    "by_channel": [
+      {
+        "kind": "linkedin_company",
+        "key": "larkspur",
+        "url": "https://www.linkedin.com/company/larkspur",
+        "label": "Larkspur on LinkedIn",
+        "category": "social",
+        "answers": 18,
+        "by_engine": {
+          "chatgpt": 9,
+          "perplexity": 9
+        },
+        "change": {
+          "previous": 12,
+          "state": "up"
+        },
+        "last4": [
+          12,
+          14,
+          15,
+          18
+        ],
+        "line": "Cited in 18 of 240 answers."
+      },
+      {
+        "kind": "g2_product",
+        "key": "larkspur",
+        "url": "https://www.g2.com/products/larkspur",
+        "label": null,
+        "category": "reviews",
+        "answers": 13,
+        "by_engine": {
+          "chatgpt": 13
+        },
+        "change": null,
+        "last4": [
+          null,
+          null,
+          10,
+          13
+        ],
+        "line": "Cited in 13 of 240 answers."
+      }
+    ],
+    "channels_total": 2,
+    "by_category": [
+      {
+        "category": "social",
+        "name": "Social profiles",
+        "channels": 1,
+        "answers": 18
+      },
+      {
+        "category": "reviews",
+        "name": "Review sites",
+        "channels": 1,
+        "answers": 13
+      }
+    ],
+    "items": [
+      {
+        "page": "https://www.linkedin.com/company/larkspur",
+        "pages": 1,
+        "kind": "linkedin_company",
+        "key": "larkspur",
+        "category": "social",
+        "answers": 18,
+        "engines": [
+          "chatgpt",
+          "perplexity"
+        ],
+        "heat": [
+          12,
+          14,
+          15,
+          18
+        ]
+      }
+    ],
+    "items_total": 1,
+    "other": null,
+    "last4": [
+      {
+        "id": "r9",
+        "number": 9,
+        "date": "2026-10-26",
+        "known": true
+      },
+      {
+        "id": "r10",
+        "number": 10,
+        "date": "2026-11-02",
+        "known": true
+      },
+      {
+        "id": "r11",
+        "number": 11,
+        "date": "2026-11-09",
+        "known": true
+      },
+      {
+        "id": "r12",
+        "number": 12,
+        "date": "2026-11-16",
+        "known": true
+      }
+    ],
+    "suggested": []
+  }
+}

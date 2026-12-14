@@ -1,9 +1,9 @@
 import { parseArgs } from "node:util";
 import { ApiError, createClient, describeError, EXIT, type Client, type FetchLike } from "./api.js";
 import { configDir, configPath, isLoose, KEY_SHAPE, keyPrefix, readConfig, removeConfig, writeConfig } from "./config.js";
-import { formatAnswers, formatBrands, formatPrompts, formatResults } from "./format.js";
+import { formatAnswers, formatBrands, formatPrompts, formatResults, formatSources } from "./format.js";
 import { resolveBrand, resolveGroup, ResolveError } from "./resolve.js";
-import type { AnswersResponse, Brand, BrandsResponse, PromptsDocument, ResultsDocument } from "./types.js";
+import type { AnswersResponse, Brand, BrandsResponse, PromptsDocument, ResultsDocument, SourcesResponse } from "./types.js";
 import { API_KEYS_URL, DEFAULT_BASE_URL, VERSION } from "./version.js";
 
 export interface Io {
@@ -27,17 +27,19 @@ Usage
   firemark brands                     The workspace's brands
   firemark results <brand>            The latest published results
   firemark prompts <brand>            Each prompt's verdict per engine
+  firemark sources <brand>            The sites the answers cite
   firemark answers <brand> <prompt>   One prompt's stored answers (prompt id, like P001)
 
 <brand> is a brand's id, name or website, as listed by \`firemark brands\`.
 
 Options
   --json               Print the API's JSON as it comes
-  --group <group>      results, prompts: one prompt group (id or name)
-  --range <range>      results, prompts, answers: latest, 4r, 12r, 30d, 90d, qtd or 12m
+  --group <group>      results, prompts, sources: one prompt group (id or name)
+  --range <range>      results, prompts, sources, answers: latest, 4r, 12r, 30d, 90d, qtd or 12m
   --run <run id>       answers: another published run
   --engine <engine>    answers: one engine (chatgpt, perplexity, ai_overviews, ai_mode, gemini, claude)
-  --market <market>    results, prompts, answers: one market, by its id (like GB-en), or all for All markets.
+  --channels           sources: add the answers citing the brand's own channels (profiles, listings, posts)
+  --market <market>    results, prompts, sources, answers: one market, by its id (like GB-en), or all for All markets.
                        Left out, the brand's primary market
   --base-url <url>     API address (default ${DEFAULT_BASE_URL})
   -h, --help           Show this help
@@ -55,6 +57,7 @@ type Opts = {
   run?: string;
   engine?: string;
   market?: string;
+  channels?: boolean;
   "base-url"?: string;
   help?: boolean;
   version?: boolean;
@@ -66,6 +69,7 @@ const ALLOWED: Record<string, (keyof Opts)[]> = {
   brands: [],
   results: ["group", "range", "market"],
   prompts: ["group", "range", "market"],
+  sources: ["group", "range", "market", "channels"],
   answers: ["run", "range", "engine", "market"],
 };
 
@@ -75,6 +79,7 @@ const ARITY: Record<string, string[]> = {
   brands: [],
   results: ["<brand>"],
   prompts: ["<brand>"],
+  sources: ["<brand>"],
   answers: ["<brand>", "<prompt>"],
 };
 
@@ -107,6 +112,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         run: { type: "string" },
         engine: { type: "string" },
         market: { type: "string" },
+        channels: { type: "boolean" },
         "base-url": { type: "string" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
@@ -266,6 +272,18 @@ async function read(command: string, args: string[], values: Opts, baseUrl: stri
     const res = await client.get<PromptsDocument>(`/brands/${b}/prompts`, { group: group?.id, range: values.range, market: values.market });
     if (values.json) emitJson(io, res.text);
     else io.stdout(formatPrompts(res.body, brand.name, group?.name).join("\n") + "\n");
+    return EXIT.ok;
+  }
+
+  if (command === "sources") {
+    const res = await client.get<SourcesResponse>(`/brands/${b}/sources`, {
+      group: group?.id,
+      range: values.range,
+      market: values.market,
+      channels: values.channels ? "true" : undefined,
+    });
+    if (values.json) emitJson(io, res.text);
+    else io.stdout(formatSources(res.body, group?.name, !!values.channels).join("\n") + "\n");
     return EXIT.ok;
   }
 

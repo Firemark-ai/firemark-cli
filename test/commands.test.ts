@@ -255,7 +255,7 @@ describe("--market", () => {
   });
   it("is in the help", async () => {
     const r = await cli(["--help"]);
-    assert.match(r.stdout, /--market <market> +results, prompts, answers/);
+    assert.match(r.stdout, /--market <market> +results, prompts, sources, answers/);
   });
 });
 
@@ -295,5 +295,59 @@ describe("README", () => {
     for (const name of ["brands", "results", "prompts", "answers"]) {
       assert.ok(readme.includes(readFileSync(join(SNAP, `${name}.txt`), "utf8").trimEnd()), `README shows ${name}`);
     }
+  });
+});
+
+describe("sources", () => {
+  const SOURCES = { ...BRANDS, [`/brands/${BRAND_ID}/sources`]: { file: "sources.json" } };
+  const CHANNELS = { ...BRANDS, [`/brands/${BRAND_ID}/sources?channels=true`]: { file: "sources-channels.json" } };
+  it("prints the cited sites with their base", async () => {
+    const r = await cli(["sources", "Larkspur"], { routes: SOURCES });
+    assert.equal(r.code, 0, r.stderr);
+    snapshot("sources", r.stdout);
+    assert.match(r.stdout, /g2\.com .* 41 of 240/);
+    assert.doesNotMatch(r.stdout, /Your channels/);
+  });
+  it("--json prints the body as it comes", async () => {
+    const r = await cli(["sources", "Larkspur", "--json"], { routes: SOURCES });
+    assert.equal(r.stdout, fixtureText("sources.json"));
+  });
+  it("--channels sends channels=true and prints the channels", async () => {
+    const r = await cli(["sources", "Larkspur", "--channels"], { routes: CHANNELS });
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.calls[1]!.url, `${BASE}/brands/${BRAND_ID}/sources?channels=true`);
+    snapshot("sources-channels", r.stdout);
+    assert.match(r.stdout, /Answers citing a channel: 31 of 240 answers/);
+  });
+  it("--channels on a brand without channels says so, and the rest is as before", async () => {
+    const r = await cli(["sources", "Larkspur", "--channels"], { routes: { ...BRANDS, [`/brands/${BRAND_ID}/sources?channels=true`]: { file: "sources.json" } } });
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /Your channels: not counted for this brand\./);
+  });
+  it("--channels while the channels are being counted again says so and prints no figures", async () => {
+    const doc = JSON.parse(fixtureText("sources-channels.json"));
+    doc.channels = { ...doc.channels, state: "recounting", answers: null, linked_split: null, outcomes: null };
+    const r = await cli(["sources", "Larkspur", "--channels"], { routes: { ...BRANDS, [`/brands/${BRAND_ID}/sources?channels=true`]: { body: doc } } });
+    assert.match(r.stdout, /being counted again/);
+    assert.doesNotMatch(r.stdout, /31 of 240/);
+  });
+  it("--channels --json prints the body untouched", async () => {
+    const r = await cli(["sources", "Larkspur", "--channels", "--json"], { routes: CHANNELS });
+    assert.equal(r.stdout, fixtureText("sources-channels.json"));
+  });
+  it("--channels does not apply to the other commands", async () => {
+    const r = await cli(["results", "Larkspur", "--channels"], { routes: RESULTS });
+    assert.equal(r.code, 2);
+    assert.match(r.stderr, /--channels does not apply to `firemark results`/);
+  });
+});
+
+describe("cadence", () => {
+  it("prints every 3 days as the API gives it", async () => {
+    const doc = JSON.parse(fixtureText("brands.json"));
+    doc.brands[0].cadence = "every_3_days";
+    const r = await cli(["brands"], { routes: { "/brands": { body: doc } } });
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stdout, /Larkspur .* every_3_days/);
   });
 });
