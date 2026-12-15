@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-15)
 
 - `firemark sources <brand>`: the sites the answers cite, with how many of the answers name the brand and how many name a competitor. Takes `--group`, `--range` and `--market`.
 - `--channels` on `sources`: adds the answers citing the brand's own profiles, listings and posts, by channel and page, with the sentences the API sends. For a brand whose channels are not counted it says so, and while they are being counted again it says that.
